@@ -92,15 +92,81 @@ Follow these steps to connect your own real database and user accounts. You don'
 
 ---
 
-## Deploying to Strettch Cloud (Dokploy)
+## Deploying to Strettch Cloud (Ubuntu + Nginx)
 
-This repo includes a production [`Dockerfile`](Dockerfile) and [`nginx.conf`](nginx.conf) that serve the built Vite app on port `80`.
+A small Ubuntu VM serving the built `dist/` folder with Nginx is the cheapest and simplest way to host Teganya on Strettch Cloud.
 
-1. In **Dokploy** on Strettch Cloud, create a new **Application** connected to this GitHub repository and select **Dockerfile** as the build type.
-2. Add your **Environment / Build Arguments** before deploying (Vite reads `VITE_*` variables at build time):
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
-3. Set the container port to **`80`** and click **Deploy**.
+### 1. Install Nginx, Git, and Node.js 20
+```bash
+sudo apt update && sudo apt install -y nginx git curl
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt install -y nodejs
+```
+
+### 2. Clone the repo and configure `.env`
+```bash
+cd /var/www
+sudo git clone https://github.com/devfromthehills/Teganya.git teganya
+sudo chown -R $USER:$USER /var/www/teganya
+cd /var/www/teganya
+cp .env.example .env
+nano .env   # add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
+```
+
+### 3. Build the app
+```bash
+npm ci && npm run build
+```
+
+### 4. Configure Nginx
+```bash
+sudo tee /etc/nginx/sites-available/teganya > /dev/null <<'EOF'
+server {
+  listen 80;
+  server_name _;
+
+  root /var/www/teganya/dist;
+  index index.html;
+
+  gzip on;
+  gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+  gzip_min_length 1024;
+
+  location /assets/ {
+    expires 1y;
+    add_header Cache-Control "public, immutable";
+    try_files $uri =404;
+  }
+
+  location / {
+    try_files $uri $uri/ /index.html;
+  }
+}
+EOF
+
+sudo ln -sf /etc/nginx/sites-available/teganya /etc/nginx/sites-enabled/teganya
+sudo rm -f /etc/nginx/sites-enabled/default
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+### 5. Allow HTTP/HTTPS (if `ufw` is enabled)
+```bash
+sudo ufw allow 'Nginx Full'
+```
+
+### 6. Optional — Enable HTTPS with a domain
+Replace `server_name _;` in `/etc/nginx/sites-available/teganya` with your domain, then run:
+```bash
+sudo apt install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d yourdomain.com
+```
+
+Also add your server URL or domain under **Supabase → Authentication → URL Configuration → Site URL & Redirect URLs**.
+
+### Updating the deployed app
+```bash
+cd /var/www/teganya && git pull && npm ci && npm run build
+```
 
 ---
 
