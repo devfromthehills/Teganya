@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/teganya-logo.png" />
+    <title>Teganya — Hybrid Expense & USSD Tracker</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Tailwind CSS with Teganya Design Tokens -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              primary: {
+                DEFAULT: '#006948',
+                mint: '#059669',
+                container: '#00855d',
+                light: '#ecfdf5',
+                fixed: '#85f8c4',
+                dark: '#005137'
+              },
+              secondary: {
+                DEFAULT: '#565e74',
+                dark: '#0f172a',
+                slate: '#334155',
+                container: '#dae2fd',
+                subtle: '#bec6e0'
+              },
+              tertiary: {
+                DEFAULT: '#0058be',
+                blue: '#3b82f6',
+                container: '#2170e4',
+                fixed: '#d8e2ff'
+              },
+              warning: {
+                DEFAULT: '#f59e0b',
+                container: '#fffbeb',
+                border: '#fde68a',
+                text: '#b45309'
+              },
+              danger: {
+                DEFAULT: '#ba1a1a',
+                container: '#ffdad6',
+                dark: '#93000a'
+              },
+              surface: {
+                DEFAULT: '#f8f9ff',
+                canvas: '#f8fafc',
+                card: '#ffffff',
+                dim: '#cbdbf5',
+                low: '#eff4ff',
+                container: '#e5eeff',
+                high: '#dce9ff',
+                highest: '#d3e4fe'
+              },
+              text: {
+                main: '#0b1c30',
+                muted: '#64748b',
+                variant: '#3d4a42'
+              },
+              border: {
+                hairline: '#e2e8f0',
+                subtle: '#bccac0',
+                outline: '#6d7a72'
+              }
+            },
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'monospace']
+            },
+            borderRadius: {
+              DEFAULT: '0.5rem',
+              sm: '0.25rem',
+              md: '0.75rem',
+              lg: '1rem',
+              xl: '1.5rem',
+              full: '9999px'
+            },
+            boxShadow: {
+              card: '0 1px 3px 0 rgba(15, 23, 42, 0.04)',
+              popover: '0 4px 12px -2px rgba(15, 23, 42, 0.08)',
+              modal: '0 20px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.04)',
+              glow: '0 4px 14px -2px rgba(5, 150, 105, 0.18)'
+            }
+          }
+        }
+      };
+    </script>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #f8fafc;
+        color: #0b1c30;
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .font-mono-numbers {
+        font-family: 'JetBrains Mono', monospace;
+        font-feature-settings: 'tnum' on, 'lnum' on;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
