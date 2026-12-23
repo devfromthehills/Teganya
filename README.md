@@ -113,9 +113,21 @@ cp .env.example .env
 nano .env   # add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
 ```
 
-### 3. Build the app
+### 3. Add swap and build the app
+Small servers (512 MB RAM) need swap, or the build may crash. Run this once:
 ```bash
-npm ci && npm run build
+sudo fallocate -l 2G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+```
+
+Then build:
+```bash
+npm ci
+NODE_OPTIONS=--max-old-space-size=1536 npm run build
+ls dist/index.html   # must exist before you continue
 ```
 
 ### 4. Configure Nginx
@@ -164,8 +176,25 @@ sudo certbot --nginx -d yourdomain.com
 Also add your server URL or domain under **Supabase → Authentication → URL Configuration → Site URL & Redirect URLs**.
 
 ### Updating the deployed app
+Create the deploy command (once):
 ```bash
-cd /var/www/teganya && git pull && npm ci && npm run build
+sudo tee /usr/local/bin/deploy-teganya > /dev/null <<'EOF'
+#!/bin/bash
+set -e
+cd /var/www/teganya
+git pull
+npm ci
+NODE_OPTIONS=--max-old-space-size=1536 npm run build
+chmod -R a+rX dist
+systemctl reload nginx
+echo "Done! Site updated."
+EOF
+sudo chmod +x /usr/local/bin/deploy-teganya
+```
+
+After every push to GitHub, run this on the server:
+```bash
+sudo deploy-teganya
 ```
 
 ---
