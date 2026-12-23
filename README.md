@@ -85,15 +85,6 @@ Follow these steps to connect your own real database and user accounts. You don'
    - *Tip:* If Supabase asks you to confirm your email and you just want to test quickly, go to **Authentication → Sign In / Providers → Email** in Supabase and temporarily toggle off **Confirm email** (remember to turn it back on for production).
 
 ### Common Beginner Errors & Fixes
-- **`permission denied for table profiles` (or `transactions` / `reminders`)**
-  Re-run the `GRANT` section at the bottom of [`supabase/schema.sql`](supabase/schema.sql) in the Supabase **SQL Editor**:
-  ```sql
-  grant usage on schema public to anon, authenticated, service_role;
-  grant select, insert, update on public.profiles to authenticated;
-  grant select, insert, update, delete on public.transactions to authenticated;
-  grant select, insert, update, delete on public.reminders to authenticated;
-  grant all on public.profiles, public.transactions, public.reminders to service_role;
-  ```
 - **Still seeing demo data instead of the login screen**
   Make sure your file is named `.env` (not `.env.txt` or `.env.example`), both keys start with `VITE_`, and you restarted `npm run dev`.
 - **`Invalid API key` or login fails**
@@ -103,12 +94,13 @@ Follow these steps to connect your own real database and user accounts. You don'
 
 ## Deploying to Strettch Cloud (Dokploy)
 
-Teganya builds into static files (`dist/`), so the easiest setup is:
-1. Deploy this repo to **Strettch Cloud** using their **Dokploy** image.
-2. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in your app's **Environment Variables** in Dokploy.
-3. Build with `npm run build` and serve `dist/`.
+This repo includes a production [`Dockerfile`](Dockerfile) and [`nginx.conf`](nginx.conf) that serve the built Vite app on port `80`.
 
-Later, if you decide to **self-host Supabase** on Strettch Cloud for local Kigali data residency, run the exact same [`supabase/schema.sql`](supabase/schema.sql) on your self-hosted Postgres and swap those two environment variables — no code changes needed.
+1. In **Dokploy** on Strettch Cloud, create a new **Application** connected to this GitHub repository and select **Dockerfile** as the build type.
+2. Add your **Environment / Build Arguments** before deploying (Vite reads `VITE_*` variables at build time):
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_ANON_KEY`
+3. Set the container port to **`80`** and click **Deploy**.
 
 ---
 
